@@ -1,24 +1,24 @@
 class User:
-    def __init__(self, user_id, full_name, email, username, password, role, address, phone_number ):
+    def __init__(self, user_id, full_name, email, username, password, address, phone_number ):
         self.user_id = user_id
         self.full_name = full_name
         self.email = email
         self.username = username
         self.password = password
-        self.role = role
+        self.role = None
         self.address = address
         self.phone_number = phone_number
 
 
 class Customer(User):
-    def __init__(self, user_id, full_name, email, username, password, role, address, phone_number):
-        super().__init__(user_id, full_name, email, username, password, role, address, phone_number)
+    def __init__(self, user_id, full_name, email, username, password, address, phone_number):
+        super().__init__(user_id, full_name, email, username, password, address, phone_number)
         self.role = "Customer"
 
 
 class Driver(User):
-    def __init__(self, user_id, driver_id, full_name, email, username, password, role, address, phone_number, drivers_license_number, rating, driver_status):
-        super().__init__(user_id, full_name, email, username, password, role, address, phone_number)
+    def __init__(self, user_id, driver_id, full_name, email, username, password, address, phone_number, drivers_license_number, rating, driver_status):
+        super().__init__(user_id, full_name, email, username, password, address, phone_number)
         self.driver_id = driver_id
         self.drivers_license_number = drivers_license_number
         self.rating = rating
@@ -27,8 +27,8 @@ class Driver(User):
 
 
 class Admin(User):
-    def __init__(self, user_id, full_name, email, username, password, role, address, phone_number):
-        super().__init__(user_id, full_name, email, username, password, role, address, phone_number)
+    def __init__(self, user_id, full_name, email, username, password, address, phone_number):
+        super().__init__(user_id, full_name, email, username, password, address, phone_number)
         self.role = "Admin"
 
 
