@@ -123,7 +123,7 @@ class TB_App:
         self.root.mainloop()
 
         """
-        #links to database 
+        #links to database (ignore for now this is an example)
         def Login(self):
             conn= sqlite3.connect('draftdb.py')
             cursor = conn.cursor 
