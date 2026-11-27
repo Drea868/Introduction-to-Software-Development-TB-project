@@ -1,7 +1,7 @@
 import sqlite3
 import tkinter as tk 
 from tkinter import ttk, messagebox 
-
+#split into different files 
 
 # change grid to pack and use frames 
 class TB_App:
