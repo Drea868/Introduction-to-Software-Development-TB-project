@@ -1,0 +1,250 @@
+from draftdb import setup, login_user
+from draftfunct import create_customer_account 
+
+
+setup()
+
+print("1 valid info:", create_customer_account ("Dwayne Johnson", "therock@gmail.com", "therock", "drivepower", "drivepower", "Maui", "9090909"))           #prints account created
+print("2 same info:", create_customer_account("Dwayne Johnson", "therock@gmail.com", "therock", "drivepower", "drivepower", "Maui", "9090909"))             #prints username or email already taken
+print("3 missing username:", create_customer_account("Tom Holland", "spiderman@gmail.com","", "ilovemj123", "ilovemj123", "Peter Street", "5554443" ))      #prints fill in all fields
+print("4 invalid email:", create_customer_account("Robert Pattinson", "edwardcullen.com","vampiressuck", "twilight", "twilight", "Forks", "4566543"))       #prints invalid email
+print("5 password mismatch:", create_customer_account("Taylor Lautner", "jacob@gmail.com", "werewolvesrock", "bellalovesme", "noshedoesnt", "Forks", "1235678"))  #prints passwords dont match
+print("6 invalid password:", create_customer_account("Robert Downey Jr", "ironman@gmail.com", "ironman", "avenger", "avenger", "New York", "2553367"))            #prints invalid password 
+
+user = login_user("therock", "drivepower")
+print("7 role:", user.role) 
+
+
+
+
+
+
+#if __name__ == "__main__":
+    #setup()
+
+# new_user = Customer(None, "Rick Morty", "picklerick@gmail.com", "rick_morty", "pickles", "Lavender Ave", "676767")
+    #print("saved user:", register_user(new_user))
+
+# print("login user:", login_user("rick_morty", "pickles"))
+# print("login user:", login_user("rick_morty", "wrongpassword"))
+# print("login user:", login_user("nonexistent_user", "password"))
+
+
+
+    #user = login_user("rick_morty", "pickles")
+    #print("Logged in user:", user.full_name, "- role:", user.role)
+
+
+    #new_user = Admin(None, "Adam Sandler", "adamsandler@gmail.com", "adam_sandler", "gangnamstyle", "Lincoln Street", "18000")
+    #print("saved user:", register_user(new_user))
+
+    #print("login user:", login_user("adam_sandler", "gangnamstyle"))
+    #print("login user:", login_user("adam_sandler", "wrongpassword"))
+    #print("login user:", login_user("nonexistent_user", "password"))
+
+# user = login_user("adam_sandler", "gangnamstyle")
+    #print("Logged in user:", user.full_name, "- role:", user.role) #prints customer 
+
+
+
+
+#new_driver = Driver(None, None, "John Pork", "johnpork@gmail.com", "john_pork", "porky", "Calling Road", "555-1234", "D1890", 5.0, "Available")
+#print("saved driver:", register_driver(new_driver))
+
+#print("login driver:", login_user("john_pork", "porky"))
+#print("login driver:", login_user("john_pork", "wrongpassword"))
+#print("login driver:", login_user("nonexistent_driver", "password"))
+
+#user = login_user("john_pork", "porky")
+#print("Logged in user:", user.full_name, "- role:", user.role)
+
+
+
+
+
+#if __name__ == "__main__":
+    #setup()
+
+    #new_vehicle = Vehicle(None, 2, "Suzuki", "Swift", "blue", "PE456")
+    #print("saved vehicle:", add_vehicle(new_vehicle))
+
+# print("vehicle added:" , new_vehicle.license_plate, "-", new_vehicle.vehicle_colour)
+
+
+
+#if __name__ == "__main__":
+    #setup()
+
+    #for vehicle in get_vehicles():
+        #print("plate:", vehicle.license_plate, "| driver:", vehicle.driver_id, "| make:", vehicle.vehicle_make, "| colour:", vehicle.vehicle_colour, "| model:", vehicle.vehicle_model, " | ID:", vehicle.vehicle_id)
+
+
+#if __name__ == "__main__":
+    #setup()
+    #booking = Booking(None, 4, None, "supermarket", "library", "2026-11-01 09:00", None, None, "In Progress"  )
+    #print("saved booking:", add_booking(booking))
+
+
+
+#start booking test
+#if __name__ == "__main__":
+    ##robbie = login_user("robarazzi", "rexsucks")
+    #cat = login_user("catty", "meow123")
+    #beck = login_user("beckaroo", "ilovejade")
+
+    #assigned = add_booking(
+        #Booking(
+            #None,
+            #robbie.user_id,
+            #cat.driver_id,
+            #"Easter",
+            #"Halloween",
+            #"2030-03-01 09:00",
+            #None,
+            #None,
+            #"Assigned"
+        #)
+    #)
+    #requested = add_booking(
+        #Booking(
+            #None,
+            #robbie.user_id,
+            #cat.driver_id,
+            #"Mother's Day",
+            #"Father's Day",
+            #"2030-03-01 11:00",
+            #None,
+            #None,
+            #"Requested"
+        #)
+    #)
+    #cancelled = add_booking(
+    #     Booking(
+    #         None,
+    #         robbie.user_id,
+    #         cat.driver_id,
+    #         "Fall",
+    #         "Winter",
+    #         "2030-03-01 13:00",
+    #         None,
+    #         None,
+    #         "Cancelled"
+    #     )
+    #  )
+    # wrong_driver_test = add_booking(
+    # Booking(
+    #     None,
+    #     robbie.user_id,
+    #     cat.driver_id,
+    #     "Beach",
+    #     "Mall",
+    #     "2030-03-01 15:00",
+    #     None,
+    #     None,
+    #     "Assigned"
+    # )
+# )
+# print("1 start assigned booking:", start_booking(assigned, cat.driver_id))  #prints True, 'Trip started' 
+# print("2 start booking again:", start_booking(assigned, cat.driver_id))   #prints false, "booking not found pr not assigned to you"
+# print("3 start requested booking:", start_booking(requested, cat.driver_id))  #prints false 
+# print("4 start cancelled booking:", start_booking(cancelled, cat.driver_id))  #prints false
+# print("5 start nonexistent booking:", start_booking(999, cat.driver_id))  #prints false 
+# print("6 wrong driver starts booking:", start_booking(wrong_driver_test, beck.driver_id))  #prints false 
+
+
+
+
+#if __name__ == "__main__":   
+    #setup()
+    #for booking in get_customer_bookings(4):
+        #print("booking:", booking.booking_id, "| pickup:", booking.pickup_location, "| dropoff:", booking.dropoff_location, "| time:", booking.pickup_time, "| status:", booking.booking_status )
+
+
+#if __name__ == "__main__":   
+    #setup()
+    #for booking in get_driver_bookings(1):
+        #print("booking:", booking.booking_id, "| pickup:", booking.pickup_location, "| dropoff:", booking.dropoff_location, "| time:", booking.pickup_time, "| status:", booking.booking_status )
+
+
+#completed booking test
+#if __name__ == "__main__":
+    #setup()
+
+    #robbie = login_user("robarazzi", "rexsucks")
+    #cat = login_user("catty", "meow123")
+    #beck = login_user("beckaroo", "ilovejade")
+    
+    #in_progress = add_booking(Booking(None, robbie.user_id, cat.driver_id, "Easter", "Halloween","2030-03-01 09:00", None, None, "In Progress" ))
+    #requested = add_booking(Booking(None, robbie.user_id, cat.driver_id, "Mother's Day", "Father's Day","2030-03-01 11:00", None, None, "Requested" ))
+    #cancelled = add_booking(Booking(None, robbie.user_id, cat.driver_id, "Fall", "Winter","2030-03-01 13:00", None, None, "Cancelled" ))
+
+    #print("1 complete the in progess booking:", complete_booking(cat, in_progress, "2030-03-01 10:00" ))  #prints True with completed 
+    #print("2 test completion:", complete_booking(cat, in_progress, "2030-03-01 10:30"))    #prints false because no longer in progress + no change in dropoff time
+    #print("3 complete a requested booking:", complete_booking(cat, requested, "2030-03-01 12:00"))   #prints false 
+    #print("4 complete a cancelled booking:", complete_booking(cat, cancelled, "2030-03-01 14:00") )  #prints false 
+    #print("5 complete a booking that wasnt made:", complete_booking(beck, 999, "2030-03-01 15:00")) #prints false 
+
+
+
+
+#cancellation test
+#if __name__ == "__main__":
+    #setup()
+    #booking = Booking(None, 4, None, "bar", "home", "2026-12-01 08:00", None, None, "Requested" )
+    #new_id = add_booking(booking)
+    #print("saved booking:", new_id)
+
+    #for cb in get_customer_bookings(4):
+        #print("status:", cb.booking_id, cb.booking_status)
+
+    #cancel_booking(new_id)
+
+    #for cb in get_customer_bookings(4):
+        #print("current status:", cb.booking_id, cb.booking_status)
+
+
+
+#assign driver + overlap test 
+#if __name__ == "__main__":
+    #setup()
+
+    #customer_id = register_user(Customer(None,"Robbie Shapiro", "theslap.com", "robarazzi", "rexsucks", "Nickelodeon Street", "123-666" ))
+    #cat_id = register_driver(Driver(None, None,"Cat Valentine", "redheadcat.com", "catty", "meow123", "Hollywood Arts", "888-000", "G222", None, "Available" ))
+    #beck_id = register_driver(Driver(None, None,"Beck Oliver", "canadianguy.com", "beckaroo", "ilovejade", "Hollywood Arts", "333-000", "H333", None, "Available" ))
+
+
+    #booking_a = add_booking(Booking(None, customer_id, None, "67 Park","Church", "2026-12-01 09:00", None, None, "Requested" ))
+    #booking_b = add_booking(Booking(None, customer_id, None, "45 Grill","Daycare", "2026-12-01 09:00", None, None, "Requested" ))
+    #booking_c = add_booking(Booking(None, customer_id, None, "Parking Lot","Cafe", "2026-12-01 09:30", None, None, "Requested" ))
+    #booking_d = add_booking(Booking(None, customer_id, None, "KFC","Dominoes", "2026-12-01 11:00", None, None, "Requested" ))
+    #cancel_booking(booking_d)
+
+    #print("ids:", customer_id, cat_id, beck_id, booking_a, booking_b, booking_c,booking_d )
+
+    #print("1 A to Cat:", assign_driver(booking_a, cat_id))  #prints True, 'driver assigned'.
+    #print("2 B to Cat:", assign_driver(booking_b, cat_id))  #prints false 'driver has a booking at this time'
+    #print("3 B to Beck:", assign_driver(booking_b, beck_id)) #prints true 'driver assigned'
+    #print("4 booking 999:", assign_driver(999, cat_id))  #prints false 'booking not found' (check for no booking id)
+    #print("5 cancelled booking D to Cat:", assign_driver(booking_d, cat_id))  #prints false 'this booking can no longer be assigned to a driver'
+    #print("6 C at 09:30 to Cat:", assign_driver(booking_c, cat_id))  #prints true 'driver assigned'
+
+#driver status toggle test
+#if __name__ == "__main__":
+    #setup()
+
+    #robbie = login_user("robarazzi", "rexsucks")
+    #cat = login_user("catty", "meow123")
+    #beck = login_user("beckaroo", "ilovejade")
+
+    #booking_e = add_booking(Booking(None, robbie.user_id, None, "Christmas", "New Years", "2030-02-01 13:00", None, None, "Requested" ))
+    #booking_f = add_booking(Booking(None, robbie.user_id, None, "New Years", "Valentine's Day", "2030-02-01 15:00", None, None, "Requested" ))
+
+    #print("1 Cat to Unavailable:", set_driver_status(cat, "Unavailable" ))  #prints True
+    #print("2 Cat's status:", cat.driver_status)        #prints unavailable
+    #print("3 Beck's current status:", login_user("beckaroo", "ilovejade").driver_status)  #prints available
+    #print("4 booking e to Cat:", assign_driver(booking_e, cat.driver_id))  #prints false "this driver is not available"
+    #print("5 Cat new status:", set_driver_status(cat, "Available"))       #prints True
+    #print("6 booking e to Cat:", assign_driver(booking_e, cat.driver_id))  #prints True "driver assigned"
+    #print("7 booking f to driver 999:", assign_driver(booking_f, 999))  #prints false "driver not found"
+    #print("8 random status 'Away':", set_driver_status(cat, "Away"))  #prints false
+    #print("9 Cat's current status:", cat.driver_status)  #prints available 
