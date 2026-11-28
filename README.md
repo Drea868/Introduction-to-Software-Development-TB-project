@@ -5,7 +5,8 @@
 --------------------------------------------------------------------------
                            WELCOME TO ROAD RUNNER
 
-ABOUT PROJECT
+                         ABOUT PROJECT
+
 Road Runner is a Taxi Booking System that was created using Python and SQLITE. It allows users to register, log in, book trips, view trips, assign trips and cancel trips. Each user has a specific role with different features in the app. 
 
 CUSTOMERS
