@@ -16,18 +16,24 @@ CUSTOMERS
 - view their bookings
 - cancel a requested trip
 
-DRIVERS
+DRIVERS (only as functions for now)
 - Log in (driver accounts are registered by admins)
 - view assigned bookings
 - start trips
 - complete trips
 - update their status (available / unavailable)
 
-ADMINS
+ADMINS (only as functions for now)
 - Log in
 - create/ register new drivers
 - view all bookings
-- assign trips to drivers based on their status
+- assign trips to available drivers with no overlaps
 
 Structure/File order
-1. 
+
+1. draftmenu.py - text menu (only customer so far)
+2. draftfunct.py- rules and checks that will be called by the menu /gui
+3. draftdb.py - database code + starter accounts
+4. draftmodel.py- the classes
+5. customer.py (gui in progress)
+6. drafttests.py (can be ignored)
