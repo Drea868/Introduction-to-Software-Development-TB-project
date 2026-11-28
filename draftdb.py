@@ -1,10 +1,12 @@
+import os
 import sqlite3
 
-from draftmodel import User, Customer, Driver, Admin,  Vehicle, Booking
+DB_FILE = os.path.join(os.path.dirname(__file__),"drafttables.db" )
+from draftmodel import User, Customer, Driver, Admin, Vehicle, Booking
 
 #creates a connection to db + enables fk constraints + allows rows to be accessed by column name
 def connect_db ():
-    connection = sqlite3.connect ('drafttables.db')
+    connection = sqlite3.connect (DB_FILE)
     connection.execute("PRAGMA foreign_keys = ON ")
     connection.row_factory = sqlite3.Row
     return connection 
@@ -30,7 +32,7 @@ def fetch(sql, values = ()):
     connection.close()
     return rows
 
-#creates tables if they dont alr exist (prevents crashes)
+#creates tables if they dont alr exist (prevents crashes) allows app to setup db on a first run
 def setup():
     run("""CREATE TABLE IF NOT EXISTS users (          
                 user_id INTEGER PRIMARY KEY,
@@ -53,7 +55,7 @@ def setup():
                 )""")
     run("""CREATE TABLE IF NOT EXISTS vehicles (
                 vehicle_id INTEGER PRIMARY KEY,
-                driver_id INTEGER NOT NULL,
+                driver_id INTEGER NOT NULL UNIQUE,
                 vehicle_make TEXT NOT NULL,
                 vehicle_model TEXT NOT NULL,
                 vehicle_colour TEXT NOT NULL,
@@ -71,8 +73,19 @@ def setup():
                 fare REAL,
                 booking_status TEXT NOT NULL,
                 FOREIGN KEY (customer_id) REFERENCES users (user_id),
-                FOREIGN KEY (driver_id) REFERENCES drivers (driver_id)
-                )""")
+                FOREIGN KEY (driver_id) REFERENCES drivers (driver_id)   
+                )""")   #need to add full name because only ids arent sufficient for checks
+    if len(fetch("SELECT * FROM users WHERE role = 'Admin'")) == 0:
+        add_starter_data()  #adds starter accounts/data for tests 
+
+def add_starter_data():
+    register_user(Admin(None, "First Admin", "adminrocks@gmail.com", "bossadmin", "admin123", "45 Admin Ave", "333-0000"))
+    register_user(Customer(None, "Jack Black", "kungfupanda@gmail.com", "dragonwarrior", "ilovenoodles", "Valley of Peace", "444-0000"))
+
+    driver_id = register_driver(Driver(None, None, "Macaulay Culkin", "homealone@gmail.com", "kevinshere", "christmas", "Not in Paris", "111-0000", "K4567", None, "Available"))
+    add_vehicle(Vehicle(None, driver_id, "Jeep", "Wrangler", "Yellow", "PK1234"))
+
+
 
     
 #registers a new user (by inserting their info into users table)
@@ -100,12 +113,13 @@ def login_user(username, password):
     rows = fetch(sql, (username,))
 
     if len(rows) == 0:
-        return None 
+        return None #returns none if username doesnt exist 
     
     user_row = rows[0]
     if user_row['password'] != password:
-        return None
+        return None #same as username
 
+    #creates a customer object if account belongs to a customer
     if user_row['role'] == 'Customer':
         return Customer(
             user_row['user_id'],
@@ -116,6 +130,7 @@ def login_user(username, password):
             user_row['address'],
             user_row['phone_number']
         )
+    #same as customer 
     elif user_row['role'] == 'Admin':
         return Admin(
             user_row['user_id'],
@@ -126,10 +141,11 @@ def login_user(username, password):
             user_row['address'],
             user_row['phone_number']
         )
+    ##same as customer
     elif user_row['role'] == 'Driver':
-        driver_rows = fetch("SELECT * FROM drivers WHERE user_id = ?", (user_row['user_id'],))
+        driver_rows = fetch("SELECT * FROM drivers WHERE user_id = ?", (user_row['user_id'],)) #gets additional info from drivers table 
         if not driver_rows:
-            return None
+            return None #returns none if driver record cant be found 
         driver_row = driver_rows[0]
         return Driver(
                 user_row['user_id'],
@@ -145,41 +161,16 @@ def login_user(username, password):
                 driver_row['driver_status']
             )
     else:
-        return None      #admins create drivers so None is temporary
+        return None    #returns none if role doesnt exist  
     
 
-#if __name__ == "__main__":
-    #setup()
-
-# new_user = Customer(None, "Rick Morty", "picklerick@gmail.com", "rick_morty", "pickles", "Lavender Ave", "676767")
-    #print("saved user:", register_user(new_user))
-
-# print("login user:", login_user("rick_morty", "pickles"))
-# print("login user:", login_user("rick_morty", "wrongpassword"))
-# print("login user:", login_user("nonexistent_user", "password"))
-
-
-
-    #user = login_user("rick_morty", "pickles")
-    #print("Logged in user:", user.full_name, "- role:", user.role)
-
-
-    #new_user = Admin(None, "Adam Sandler", "adamsandler@gmail.com", "adam_sandler", "gangnamstyle", "Lincoln Street", "18000")
-    #print("saved user:", register_user(new_user))
-
-    #print("login user:", login_user("adam_sandler", "gangnamstyle"))
-    #print("login user:", login_user("adam_sandler", "wrongpassword"))
-    #print("login user:", login_user("nonexistent_user", "password"))
-
-# user = login_user("adam_sandler", "gangnamstyle")
-    #print("Logged in user:", user.full_name, "- role:", user.role)
 
 
 #registers driver (by creating a user account first) + stores driver details in drivers table
 def register_driver(driver):
     connection = connect_db()  #connection for both table inserts (because driver is a user and driver)
     try:
-        with connection:       #joins the inserts together(if one fails the other wont run) + commits changes to the database 
+        with connection:       #joins the inserts together(keeps user and driver records tg) 
             cursor = connection.execute(
                 """
                 INSERT INTO users (full_name, email, username, password, role, address, phone_number)
@@ -195,7 +186,7 @@ def register_driver(driver):
                     driver.phone_number
                 )
             )
-            new_user_id = cursor.lastrowid   #created from driver values in user table. 
+            new_user_id = cursor.lastrowid   #gets the user id that was rreated for driver  
 
             cursor = connection.execute(
                 """
@@ -209,21 +200,13 @@ def register_driver(driver):
                     driver.driver_status
                 )
             )
-            return cursor.lastrowid 
-    except sqlite3.IntegrityError:
+            return cursor.lastrowid #returns driver id created in drivers table  
+    except sqlite3.IntegrityError:  #chekcs for duplicates 
         return None  
     finally:
         connection.close()
 
-#new_driver = Driver(None, None, "John Pork", "johnpork@gmail.com", "john_pork", "porky", "Calling Road", "555-1234", "D1890", 5.0, "Available")
-#print("saved driver:", register_driver(new_driver))
 
-#print("login driver:", login_user("john_pork", "porky"))
-#print("login driver:", login_user("john_pork", "wrongpassword"))
-#print("login driver:", login_user("nonexistent_driver", "password"))
-
-#user = login_user("john_pork", "porky")
-#print("Logged in user:", user.full_name, "- role:", user.role)
 
 
 #adds a vehicle to the db and links it with a driver
@@ -243,13 +226,7 @@ def add_vehicle(vehicle):
     )
     return run(sql, values)
     
-#if __name__ == "__main__":
-    #setup()
 
-    #new_vehicle = Vehicle(None, 2, "Suzuki", "Swift", "blue", "PE456")
-    #print("saved vehicle:", add_vehicle(new_vehicle))
-
-# print("vehicle added:" , new_vehicle.license_plate, "-", new_vehicle.vehicle_colour)
 
 
 #gets all vehicles stored in db and changes them into vehicle objects
@@ -259,7 +236,7 @@ def get_vehicles():
 
     vehicles = []
 
-    for vehicle_row in rows:
+    for vehicle_row in rows:  #changes each db row into vehicle objects
         vehicle = Vehicle(
             vehicle_row['vehicle_id'],
             vehicle_row['driver_id'],
@@ -273,11 +250,7 @@ def get_vehicles():
 
     return vehicles 
 
-#if __name__ == "__main__":
-    #setup()
 
-    #for vehicle in get_vehicles():
-        #print("plate:", vehicle.license_plate, "| driver:", vehicle.driver_id, "| make:", vehicle.vehicle_make, "| colour:", vehicle.vehicle_colour, "| model:", vehicle.vehicle_model, " | ID:", vehicle.vehicle_id)
 
 
 #saves a new booking in the db
@@ -301,13 +274,10 @@ def add_booking(booking):
     )
     return run(sql, values)
 
-#if __name__ == "__main__":
-    #setup()
-    #booking = Booking(None, 4, None, "supermarket", "library", "2026-11-01 09:00", None, None, "In Progress"  )
-    #print("saved booking:", add_booking(booking))
 
 
-#changes an assigned booking to 'in progress' when driver starts the trip
+
+#changes an assigned booking to 'in progress' when driver starts the trip(only a driver assigned to a trip can start a trip)
 def start_booking(booking_id, driver_id):
     sql = """
         UPDATE bookings
@@ -324,73 +294,10 @@ def start_booking(booking_id, driver_id):
 
     connection.close()
 
-    if changed == 1:
+    if changed == 1:  #only one booking changed 
         return True, "Trip started."
     return False, "Booking not found or not assigned."
-#start booking test
-#if __name__ == "__main__":
-    ##robbie = login_user("robarazzi", "rexsucks")
-    #cat = login_user("catty", "meow123")
-    #beck = login_user("beckaroo", "ilovejade")
 
-    #assigned = add_booking(
-        #Booking(
-            #None,
-            #robbie.user_id,
-            #cat.driver_id,
-            #"Easter",
-            #"Halloween",
-            #"2030-03-01 09:00",
-            #None,
-            #None,
-            #"Assigned"
-        #)
-    #)
-    #requested = add_booking(
-        #Booking(
-            #None,
-            #robbie.user_id,
-            #cat.driver_id,
-            #"Mother's Day",
-            #"Father's Day",
-            #"2030-03-01 11:00",
-            #None,
-            #None,
-            #"Requested"
-        #)
-    #)
-    #cancelled = add_booking(
-    #     Booking(
-    #         None,
-    #         robbie.user_id,
-    #         cat.driver_id,
-    #         "Fall",
-    #         "Winter",
-    #         "2030-03-01 13:00",
-    #         None,
-    #         None,
-    #         "Cancelled"
-    #     )
-    #  )
-    # wrong_driver_test = add_booking(
-    # Booking(
-    #     None,
-    #     robbie.user_id,
-    #     cat.driver_id,
-    #     "Beach",
-    #     "Mall",
-    #     "2030-03-01 15:00",
-    #     None,
-    #     None,
-    #     "Assigned"
-    # )
-# )
-# print("1 start assigned booking:", start_booking(assigned, cat.driver_id))  #prints True, 'Trip started' 
-# print("2 start booking again:", start_booking(assigned, cat.driver_id))   #prints false, "booking not found pr not assigned to you"
-# print("3 start requested booking:", start_booking(requested, cat.driver_id))  #prints false 
-# print("4 start cancelled booking:", start_booking(cancelled, cat.driver_id))  #prints false
-# print("5 start nonexistent booking:", start_booking(999, cat.driver_id))  #prints false 
-# print("6 wrong driver starts booking:", start_booking(wrong_driver_test, beck.driver_id))  #prints false 
 
 
 #gets all bookings belonging to a customer + converts each db record into a booking object 
@@ -416,10 +323,7 @@ def get_customer_bookings(customer_id):
         bookings.append(booking)
     return bookings
 
-#if __name__ == "__main__":   
-    #setup()
-    #for booking in get_customer_bookings(4):
-        #print("booking:", booking.booking_id, "| pickup:", booking.pickup_location, "| dropoff:", booking.dropoff_location, "| time:", booking.pickup_time, "| status:", booking.booking_status )
+
 
 
 
@@ -446,10 +350,7 @@ def get_driver_bookings(driver_id):
         bookings.append(booking)
     return bookings
 
-#if __name__ == "__main__":   
-    #setup()
-    #for booking in get_driver_bookings(1):
-        #print("booking:", booking.booking_id, "| pickup:", booking.pickup_location, "| dropoff:", booking.dropoff_location, "| time:", booking.pickup_time, "| status:", booking.booking_status )
+
 
 
 
@@ -495,56 +396,34 @@ def complete_booking(driver, booking_id, dropoff_time):
 
     connection.close()
 
-    if changed == 1:
+    if changed == 1:  #one booking was completed (like a confirmation)
         return True, "Booking completed successfully."
     
     return False, "Booking not found, not in progress or not assigned to you."
 
-#completed booking test
-#if __name__ == "__main__":
-    #setup()
-
-    #robbie = login_user("robarazzi", "rexsucks")
-    #cat = login_user("catty", "meow123")
-    #beck = login_user("beckaroo", "ilovejade")
-    
-    #in_progress = add_booking(Booking(None, robbie.user_id, cat.driver_id, "Easter", "Halloween","2030-03-01 09:00", None, None, "In Progress" ))
-    #requested = add_booking(Booking(None, robbie.user_id, cat.driver_id, "Mother's Day", "Father's Day","2030-03-01 11:00", None, None, "Requested" ))
-    #cancelled = add_booking(Booking(None, robbie.user_id, cat.driver_id, "Fall", "Winter","2030-03-01 13:00", None, None, "Cancelled" ))
-
-    #print("1 complete the in progess booking:", complete_booking(cat, in_progress, "2030-03-01 10:00" ))  #prints True with completed 
-    #print("2 test completion:", complete_booking(cat, in_progress, "2030-03-01 10:30"))    #prints false because no longer in progress + no change in dropoff time
-    #print("3 complete a requested booking:", complete_booking(cat, requested, "2030-03-01 12:00"))   #prints false 
-    #print("4 complete a cancelled booking:", complete_booking(cat, cancelled, "2030-03-01 14:00") )  #prints false 
-    #print("5 complete a booking that wasnt made:", complete_booking(beck, 999, "2030-03-01 15:00")) #prints false 
 
 
 
-#changes booking status to cancelled (needs customer_id)
-def cancel_booking(booking_id):
-    sql = """
+
+#changes a customers booking status to cancelled (only requested bookings can be cancelled)
+def cancel_booking(customer_id, booking_id):
+    connection = connect_db()
+    with connection:
+        cursor = connection.execute(
+            """
         UPDATE bookings
-        SET booking_status = ?
-        WHERE booking_id = ?
-        """
-    values = ("Cancelled", booking_id)   #this cancels the booking id only. add customer id later
+        SET booking_status = 'Cancelled'
+        WHERE booking_id = ? AND customer_id = ? AND booking_status = 'Requested'
+        """,
+            (booking_id, customer_id) 
+        )  
+        changed = cursor.rowcount
+    connection.close()
+    if changed == 1:  #confirms that booking cancelled 
+        return True, "Booking cancelled."
+    return False, "Booking not found or can no longer be cancelled."
 
-    run(sql, values)
 
-#cancellation test
-#if __name__ == "__main__":
-    #setup()
-    #booking = Booking(None, 4, None, "bar", "home", "2026-12-01 08:00", None, None, "Requested" )
-    #new_id = add_booking(booking)
-    #print("saved booking:", new_id)
-
-    #for cb in get_customer_bookings(4):
-        #print("status:", cb.booking_id, cb.booking_status)
-
-    #cancel_booking(new_id)
-
-    #for cb in get_customer_bookings(4):
-        #print("current status:", cb.booking_id, cb.booking_status)
 
 
 
@@ -569,34 +448,35 @@ def set_driver_status(driver, new_driver_status):
 
 
 
-#checks whether a driver has a booking at the same pickup time (might change this)
+#checks whether a driver has a booking at the same pickup time (only assigned and in progress bookings) - might change because of limitations 
 def driver_overlap_check(driver_id, pickup_time):
     sql = """
         SELECT * FROM bookings
         WHERE driver_id = ? AND pickup_time = ? AND booking_status IN ('Assigned', 'In Progress')
         """
     rows = fetch(sql, (driver_id, pickup_time))
-    return len(rows) > 0
+    return len(rows) > 0  #would return true if driver has a booking at that time
 
 
 
 #assigns an available driver to a requested booking + checks if both driver and bookings exist before updating 
 def assign_driver(booking_id, driver_id):
 
-    bookings_row = fetch("SELECT pickup_time FROM bookings WHERE booking_id = ?", (booking_id,))
+    bookings_row = fetch("SELECT pickup_time FROM bookings WHERE booking_id = ?", (booking_id,))  #gets pickup time for selected booking 
     if not bookings_row:
         return False, "Booking not found."
 
-    driver_rows = fetch("SELECT driver_status FROM drivers WHERE driver_id = ?", (driver_id,))
+    driver_rows = fetch("SELECT driver_status FROM drivers WHERE driver_id = ?", (driver_id,)) #gets the drivers current status
     if not driver_rows:
         return False, "Driver not found."
-    if driver_rows[0]['driver_status'] != 'Available':
+    if driver_rows[0]['driver_status'] != 'Available':  #driver MUST be available before 
         return False, "This driver is not available."
     
-    pickup_time = bookings_row[0]['pickup_time']
+    pickup_time = bookings_row[0]['pickup_time']  #gets the pickup time for an overlap check
 
     if driver_overlap_check(driver_id, pickup_time):
         return False, "Driver has a booking at this time."
+    #assign driver and changes booking status  to assigned
     connection = connect_db()
     with connection:
         cursor = connection.execute(
@@ -612,48 +492,3 @@ def assign_driver(booking_id, driver_id):
     if changed == 1:
         return True, "Driver assigned."
     return False, "This booking can no longer be assigned to a driver."
-
-#assign driver + overlap test 
-#if __name__ == "__main__":
-    #setup()
-
-    #customer_id = register_user(Customer(None,"Robbie Shapiro", "theslap.com", "robarazzi", "rexsucks", "Nickelodeon Street", "123-666" ))
-    #cat_id = register_driver(Driver(None, None,"Cat Valentine", "redheadcat.com", "catty", "meow123", "Hollywood Arts", "888-000", "G222", None, "Available" ))
-    #beck_id = register_driver(Driver(None, None,"Beck Oliver", "canadianguy.com", "beckaroo", "ilovejade", "Hollywood Arts", "333-000", "H333", None, "Available" ))
-
-
-    #booking_a = add_booking(Booking(None, customer_id, None, "67 Park","Church", "2026-12-01 09:00", None, None, "Requested" ))
-    #booking_b = add_booking(Booking(None, customer_id, None, "45 Grill","Daycare", "2026-12-01 09:00", None, None, "Requested" ))
-    #booking_c = add_booking(Booking(None, customer_id, None, "Parking Lot","Cafe", "2026-12-01 09:30", None, None, "Requested" ))
-    #booking_d = add_booking(Booking(None, customer_id, None, "KFC","Dominoes", "2026-12-01 11:00", None, None, "Requested" ))
-    #cancel_booking(booking_d)
-
-    #print("ids:", customer_id, cat_id, beck_id, booking_a, booking_b, booking_c,booking_d )
-
-    #print("1 A to Cat:", assign_driver(booking_a, cat_id))  #prints True, 'driver assigned'.
-    #print("2 B to Cat:", assign_driver(booking_b, cat_id))  #prints false 'driver has a booking at this time'
-    #print("3 B to Beck:", assign_driver(booking_b, beck_id)) #prints true 'driver assigned'
-    #print("4 booking 999:", assign_driver(999, cat_id))  #prints false 'booking not found' (check for no booking id)
-    #print("5 cancelled booking D to Cat:", assign_driver(booking_d, cat_id))  #prints false 'this booking can no longer be assigned to a driver'
-    #print("6 C at 09:30 to Cat:", assign_driver(booking_c, cat_id))  #prints true 'driver assigned'
-
-#driver status toggle test
-#if __name__ == "__main__":
-    #setup()
-
-    #robbie = login_user("robarazzi", "rexsucks")
-    #cat = login_user("catty", "meow123")
-    #beck = login_user("beckaroo", "ilovejade")
-
-    #booking_e = add_booking(Booking(None, robbie.user_id, None, "Christmas", "New Years", "2030-02-01 13:00", None, None, "Requested" ))
-    #booking_f = add_booking(Booking(None, robbie.user_id, None, "New Years", "Valentine's Day", "2030-02-01 15:00", None, None, "Requested" ))
-
-    #print("1 Cat to Unavailable:", set_driver_status(cat, "Unavailable" ))  #prints True
-    #print("2 Cat's status:", cat.driver_status)        #prints unavailable
-    #print("3 Beck's current status:", login_user("beckaroo", "ilovejade").driver_status)  #prints available
-    #print("4 booking e to Cat:", assign_driver(booking_e, cat.driver_id))  #prints false "this driver is not available"
-    #print("5 Cat new status:", set_driver_status(cat, "Available"))       #prints True
-    #print("6 booking e to Cat:", assign_driver(booking_e, cat.driver_id))  #prints True "driver assigned"
-    #print("7 booking f to driver 999:", assign_driver(booking_f, 999))  #prints false "driver not found"
-    #print("8 random status 'Away':", set_driver_status(cat, "Away"))  #prints false
-    #print("9 Cat's current status:", cat.driver_status)  #prints available 
