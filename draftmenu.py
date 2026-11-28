@@ -53,7 +53,7 @@ def account_menu():
 
         elif choice == "3":
             print("Thank you for choosing Road Runner!")
-            break 
+            break #stops loop
 
         else:
             print("Invalid selection. Please try again")
