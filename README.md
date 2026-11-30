@@ -39,7 +39,7 @@ Structure/File order
 6. drafttests.py (can be ignored)
 
 GUI (in progress)
-1. Main_draft.py(completed for now)
+1. main_draft.py(completed for now)
 2. cust_login.py(contains registration page aswell)
 3. admin_login.py (completed)
 4. driver_login.py(completed)
