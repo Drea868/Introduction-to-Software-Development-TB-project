@@ -48,8 +48,7 @@ def setup():
     run("""CREATE TABLE IF NOT EXISTS drivers (
                 driver_id INTEGER PRIMARY KEY,
                 user_id INTEGER NOT NULL UNIQUE, 
-                drivers_license_number TEXT NOT NULL UNIQUE,
-                rating REAL, 
+                license_number TEXT NOT NULL UNIQUE, 
                 driver_status TEXT NOT NULL,
                 FOREIGN KEY (user_id) REFERENCES users (user_id)
                 )""")
@@ -68,8 +67,8 @@ def setup():
                 driver_id INTEGER,
                 pickup_location TEXT NOT NULL,
                 dropoff_location TEXT NOT NULL,
-                pickup_time TEXT NOT NULL,
-                dropoff_time TEXT,
+                pickup_time DATETIME NOT NULL,
+                dropoff_time DATETIME,
                 fare REAL,
                 booking_status TEXT NOT NULL,
                 FOREIGN KEY (customer_id) REFERENCES users (user_id),
@@ -82,7 +81,7 @@ def add_starter_data():
     register_user(Admin(None, "First Admin", "adminrocks@gmail.com", "bossadmin", "admin123", "45 Admin Ave", "333-0000"))
     register_user(Customer(None, "Jack Black", "kungfupanda@gmail.com", "dragonwarrior", "ilovenoodles", "Valley of Peace", "444-0000"))
 
-    driver_id = register_driver(Driver(None, None, "Macaulay Culkin", "homealone@gmail.com", "kevinshere", "christmas", "Not in Paris", "111-0000", "K4567", None, "Available"))
+    driver_id = register_driver(Driver(None, None, "Macaulay Culkin", "homealone@gmail.com", "kevinshere", "christmas", "Not in Paris", "111-0000", "K4567", "Available"))
     add_vehicle(Vehicle(None, driver_id, "Jeep", "Wrangler", "Yellow", "PK1234"))
 
 
@@ -156,8 +155,7 @@ def login_user(username, password):
                 user_row['password'],
                 user_row['address'],
                 user_row['phone_number'],
-                driver_row['drivers_license_number'],
-                driver_row['rating'],
+                driver_row['license_number'],
                 driver_row['driver_status']
             )
     else:
@@ -190,13 +188,12 @@ def register_driver(driver):
 
             cursor = connection.execute(
                 """
-                INSERT INTO drivers (user_id, drivers_license_number, rating, driver_status)
-                VALUES (?, ?, ?, ?)
+                INSERT INTO drivers (user_id, license_number, driver_status)
+                VALUES (?, ?, ?)
                 """,
                 (
                     new_user_id,
-                    driver.drivers_license_number,
-                    driver.rating,
+                    driver.license_number,
                     driver.driver_status
                 )
             )
@@ -377,6 +374,34 @@ def get_all_bookings():
 
     return bookings 
 
+#looks up a users full name from their user id
+def get_user_fullname(user_id):
+    rows = fetch("SELECT full_name FROM users WHERE user_id = ?", (user_id,))
+    if not rows:
+        return "Not Found"
+    return rows[0]['full_name']
+
+#looks up a drivers full name from their driver id
+def get_driver_fullname(driver_id):
+    if driver_id is None:
+        return "Not Assigned yet"
+    rows = fetch("""
+        SELECT users.full_name FROM drivers 
+        JOIN users ON drivers.user_id = users.user_id
+        WHERE drivers.driver_id = ?
+    """, (driver_id,))
+    if not rows:
+        return "Not Found"
+    return rows[0]['full_name']
+
+def get_drivers_info():
+    return fetch("""
+        SELECT drivers.driver_id, users.full_name, drivers.driver_status, drivers.license_number
+        FROM drivers
+        JOIN users ON users.user_id = drivers.user_id
+        LEFT JOIN vehicles ON vehicles.driver_id = drivers.driver_id
+        ORDER BY users.full_name
+    """)
 
 
 #records the dropofff time + changes booking status to 'completed'(a booking must be in progress and assigned)
