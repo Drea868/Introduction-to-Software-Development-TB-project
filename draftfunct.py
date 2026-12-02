@@ -2,7 +2,7 @@ import sqlite3
 
 from draftmodel import User, Customer, Driver, Admin, Booking, Vehicle 
 from draftdb import setup 
-from draftdb import register_user, register_driver, add_vehicle, get_vehicles, login_user, add_booking, start_booking, get_customer_bookings, get_driver_bookings, get_all_bookings, complete_booking, cancel_booking, set_driver_status, driver_overlap_check, assign_driver  
+from draftdb import register_user, register_driver, add_vehicle, get_vehicles, login_user, add_booking, start_booking, get_customer_bookings, get_driver_bookings, get_all_bookings, complete_booking, cancel_booking, set_driver_status, driver_overlap_check, assign_driver, get_user_fullname, get_driver_fullname, get_drivers_info 
 BOOKING_FARE = 50.00  #flat rate fare when a customer creates a booking 
 
 
@@ -42,7 +42,7 @@ def create_customer_account(full_name, email, username, password, confirm_passwo
         register_user(customer)
     except sqlite3.IntegrityError:   #takes care of duplicate emails/usernames
         return False, "This username or email is already taken."
-    return True, "Account created."
+    return True, "Your account has been created!"
 
 
 
@@ -62,12 +62,12 @@ def login(username, password):
 
 
 
-def create_driver_account(admin, full_name, email, username, password, confirm_password, address, phone_number, drivers_license_number, vehicle_make, vehicle_model, vehicle_colour, license_plate):
+def create_driver_account(admin, full_name, email, username, password, confirm_password, address, phone_number, license_number, vehicle_make, vehicle_model, vehicle_colour, license_plate):
     #checks that the person creating the drivers account is an admin
     if admin is None or admin.role != "Admin":
         return False, "Only an administrator can create driver accounts."
 
-    if full_name == "" or email == "" or username == "" or password == "" or confirm_password == "" or address == "" or phone_number == "" or drivers_license_number == "" or vehicle_make == "" or vehicle_model == "" or vehicle_colour == "" or license_plate == "":
+    if full_name == "" or email == "" or username == "" or password == "" or confirm_password == "" or address == "" or phone_number == "" or license_number == "" or vehicle_make == "" or vehicle_model == "" or vehicle_colour == "" or license_plate == "":
         return False, "Please fill in every field."
 
     if "@" not in email:
@@ -90,11 +90,11 @@ def create_driver_account(admin, full_name, email, username, password, confirm_p
             return False, "This license plate is already taken."
 
     #creates a driver object 
-    driver = Driver(None, None, full_name, email, username, password, address, phone_number, drivers_license_number, None, "Unavailable")  #may get rid of rating altogether + new drivers start as unavailable(since its a toggle feature)
+    driver = Driver(None, None, full_name, email, username, password, address, phone_number, license_number, "Unavailable")  #may get rid of rating altogether + new drivers start as unavailable(since its a toggle feature)
 
     new_driver_id = register_driver(driver) #registers new driver 
     if new_driver_id is None:
-        return False, "This username, email or drivers license number is already taken."
+        return False, "This username, email or license number is already taken."
 
     #creates a vehicle object using the new id for the driver 
     vehicle = Vehicle(None, new_driver_id, vehicle_make, vehicle_model, vehicle_colour, license_plate)
@@ -206,3 +206,19 @@ def get_admin_booking_list(admin):
         return False, "Only administrators can view all bookings."
     
     return True, get_all_bookings()
+
+
+#shows driver and customer names for one trip/booking
+def get_booking_names(booking):
+    customer_name = get_user_fullname(booking.customer_id)
+    driver_name = get_driver_fullname(booking.driver_id)
+
+    return {"customer_name": customer_name, "driver_name": driver_name}
+
+
+#shows all drivers info for admin to assign to a booking
+def get_all_drivers_info(admin):
+    if admin is None or admin.role != "Admin":
+        return False, "Only administrators can view all drivers info."
+    
+    return True, get_drivers_info()
