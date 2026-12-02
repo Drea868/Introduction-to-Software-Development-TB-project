@@ -398,10 +398,10 @@ def get_drivers_info():
     return fetch("""
         SELECT drivers.driver_id, users.full_name, drivers.driver_status, drivers.license_number
         FROM drivers
-        JOIN users ON users.user_id = drivers.user_id
+        JOIN users ON users.user_id = drivers.user_id    
         LEFT JOIN vehicles ON vehicles.driver_id = drivers.driver_id
         ORDER BY users.full_name
-    """)
+    """) #not sure if i did this rigt (test)
 
 
 #records the dropofff time + changes booking status to 'completed'(a booking must be in progress and assigned)
