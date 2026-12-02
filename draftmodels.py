@@ -21,12 +21,11 @@ class Customer(User):              #child class of user. everything a user has a
 
 
 class Driver(User):            #child class of user. driver has specific details that only drivers have  
-    def __init__(self, user_id, driver_id, full_name, email, username, password, address, phone_number, drivers_license_number, rating, driver_status):
+    def __init__(self, user_id, driver_id, full_name, email, username, password, address, phone_number, license_number, driver_status):
         super().__init__(user_id, full_name, email, username, password, address, phone_number)
         #driver specific detsils
         self.driver_id = driver_id
-        self.drivers_license_number = drivers_license_number
-        self.rating = rating
+        self.license_number = license_number
         self.driver_status = driver_status
         self.role = "Driver"
 
